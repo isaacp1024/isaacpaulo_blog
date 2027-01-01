@@ -1,0 +1,65 @@
+---
+{
+  "title": "The Shape of Intelligence",
+  "date": "2026-12-12",
+  "pinned": true,
+  "summary": "What happens when intelligence becomes something we can build, distribute, and put to work?",
+  "cover": "ship.jpg"
+}
+---
+
+<p>A machine in a factory has a shape. You can walk around it, measure the space it occupies, and point to the place where raw material goes in. An intelligence that lives in software is harder to draw.</p>
+
+<p>Try drawing one at work. Start with a customer asking why a shipment is late. You’ll need a line to the warehouse, a line to the carrier, and another to the person who promised delivery by Friday. Somewhere in the drawing, put the rule about who can authorize a refund.</p>
+
+<figure id="shipment">
+  <style>
+    #shipment {border-block:1px solid var(--line);padding:1rem 0}
+    #shipment svg {display:block;width:100%;font:600 17px Noto;fill:var(--navy)}
+    #shipment .route {fill:none;stroke:var(--gold);stroke-width:2}
+    #shipment .node {fill:#fbf7eb;stroke:var(--navy);stroke-width:1.5}
+    #shipment .signal {fill:var(--rust)}
+    #shipment output {display:block;text-align:center;font:1rem/1.5 Lora;margin:0 auto .8rem}
+  </style>
+  <svg viewBox="0 0 600 215" role="img" aria-label="A shipment inquiry draws on warehouse, carrier and sales records.">
+    <g class="route"><path d="M100 60Q100 100 300 140"/><path d="M300 60V140"/><path d="M500 60Q500 100 300 140"/></g>
+    <g class="node"><rect x="18" y="15" width="164" height="45"/><rect x="218" y="15" width="164" height="45"/><rect x="418" y="15" width="164" height="45"/></g>
+    <g text-anchor="middle"><text x="100" y="44">Warehouse</text><text x="300" y="44">Carrier</text><text x="500" y="44">Sales</text>
+    <rect x="155" y="140" width="290" height="55"/><text x="300" y="174" fill="#fbf7eb">Where is my shipment?</text></g>
+    <circle class="signal" r="6" cx="100" cy="60"/>
+  </svg>
+  <output aria-live="polite">Three records inform a single answer.</output>
+  <button type="button">Trace the inquiry</button>
+  <script>
+    {
+      const figure=document.querySelector('#shipment')
+      const paths=figure.querySelectorAll('path')
+      const dot=figure.querySelector('circle')
+      const messages=['The warehouse confirms when the crate left.','The carrier supplies its current location.','Sales confirms the promised delivery date.']
+      let step=0, frame
+      figure.querySelector('button').onclick=function(){
+        cancelAnimationFrame(frame)
+        const line=paths[step]
+        figure.querySelector('output').textContent=messages[step]
+        step=(step+1)%paths.length
+        this.textContent=step?'Next record':'Start again'
+        const start=performance.now()
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+        function move(now){
+          const t=reduced?1:Math.max(0,Math.min(1,(now-start)/950))
+          const p=line.getPointAtLength(line.getTotalLength()*(1-Math.cos(t*Math.PI))/2)
+          dot.setAttribute('cx',p.x)
+          dot.setAttribute('cy',p.y)
+          if(t<1)frame=requestAnimationFrame(move)
+        }
+        move(start)
+      }
+    }
+  </script>
+</figure>
+
+<p>By the time you finish, the drawing looks remarkably like a map of the company.</p>
+
+<p>This is why a demonstration can be so persuasive and a deployment so ordinary. In the demonstration, someone has already gathered the facts and decided what the machine is allowed to do. In the office, gathering those facts and negotiating those limits takes most of the morning.</p>
+
+<p>There is a useful question to ask before buying more intelligence. What would a very capable person need to know to do this job on their first day? Draw that, and you have the beginnings of a design.</p>
